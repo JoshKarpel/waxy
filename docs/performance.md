@@ -22,7 +22,8 @@ re-setting every style and recomputing costs about 2% of building and computing 
 Call `set_node_context` only when a node's content actually changed.
 A new context always marks the node dirty, since it has to be measured again,
 and that dirties its ancestors too.
-Changing one leaf's context on the same tree costs about 40% of building a new one.
+Changing one leaf's context on the same tree costs about a tenth of building a new one,
+but about three times as much as recomputing it with nothing changed.
 
 ## Memoize the measure callback on what changes its answer
 
@@ -45,9 +46,8 @@ and merge them per frame rather than constructing new ones.
 To read every visible node's layout and absolute position,
 call `absolute_layouts(root)` instead of recursing with `layout` and `children`.
 On the dashboard-shaped tree it costs about a third as much as the recursion in Python,
-and with rounding enabled its positions match taffy's rounded sizes,
-which a sum of rounded `location`s can miss by a pixel in taffy 0.14
-([taffy#834](https://github.com/DioxusLabs/taffy/issues/834)).
+and it measures each `Absolute` or `Fixed` node's `location` from its containing block,
+which a recursion that adds each parent's position gets wrong.
 
 ## Reuse immutable values
 
