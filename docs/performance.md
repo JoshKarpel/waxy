@@ -22,7 +22,8 @@ re-setting every style and recomputing costs about 2% of building and computing 
 Call `set_node_context` only when a node's content actually changed.
 A new context always marks the node dirty, since it has to be measured again,
 and that dirties its ancestors too.
-Changing one leaf's context on the same tree costs about 40% of building a new one.
+Changing one leaf's context on the same tree costs about a tenth of building a new one,
+but about three times as much as recomputing it with nothing changed.
 
 ## Memoize the measure callback on what changes its answer
 

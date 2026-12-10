@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [#56](https://github.com/JoshKarpel/waxy/pull/56)
   Upgraded taffy from 0.15 to 0.16, which fixes layout bugs in block, float, flexbox, and grid
   layout and so can change computed layouts.
+  Percentage heights no longer resolve against an indefinite height inside flex items,
+  grid items, or absolutely positioned boxes whose height comes from their content.
   See [taffy's changelog](https://github.com/DioxusLabs/taffy/blob/main/CHANGELOG.md).
 - [#56](https://github.com/JoshKarpel/waxy/pull/56)
   `Layout.scrollable_overflow_rect` keeps the negative overflow of reversed flex containers

@@ -2,7 +2,7 @@
 
 Artifact: https://claude.ai/code/artifact/e88a6c50-ae02-4186-9b75-43b55a36637c
 
-**Status: In progress.** On taffy 0.16.0; merge waits on [taffy#1354](https://github.com/DioxusLabs/taffy/issues/1354).
+**Status: In progress.** On taffy 0.16.1; merge waits on [taffy#1354](https://github.com/DioxusLabs/taffy/issues/1354).
 
 This covers moving waxy from taffy 0.14 to 0.16 in [#56](https://github.com/JoshKarpel/waxy/pull/56): the steps an upgrade takes, what the PR has done, what's left, and the questions still open.
 It doesn't cover features waxy could add on top of taffy.
@@ -46,7 +46,22 @@ The upgrade also brought property tests for `absolute_layouts` (`tests/test_abso
   The stub docstring and changelog say so.
 - `calc()` values are a `CalcHandle`, which still wraps a `*const ()`, so `NoCalc` stays; `resolve_calc_value` still ignores the handle.
 - The taffy#1354 xfails still fail the same three ways (next section).
-- The `docs.rs` links point at 0.16.0, and all of them resolve.
+- `benchmarks/tips.py` measures every ratio in `docs/performance.md`,
+  including `set_node_context` against a new tree and `absolute_layouts` against recursion,
+  which only `benchmarks/suite.py` timed before.
+  Changing one leaf's context costs about a tenth of a new tree,
+  where `docs/performance.md` said 40% (written on taffy 0.14);
+  the other ratios held.
+
+### taffy 0.16.0 to 0.16.1
+
+- 0.16.1 only fixes where percentage heights resolve:
+  inside flex items, grid items, and absolutely positioned boxes whose height comes from their content.
+  A probe of a 50% height inside an unstretched row flex item confirmed it
+  no longer resolves against the indefinite container.
+  The changelog's upgrade entry says so.
+- The taffy#1354 xfails still fail the same three ways.
+- The `docs.rs` links point at 0.16.1, and all of them resolve.
 
 ## Blocker: taffy#1354
 
@@ -63,8 +78,7 @@ The issue is open upstream with no fix merged.
 
 ## Remaining Work
 
-- [ ] Re-run `benchmarks/tips.py` on 0.16 (step 8) and update `docs/performance.md` if a ratio moved.
-  taffy 0.16 switches node-context lookups to FxHash ([taffy#1402](https://github.com/DioxusLabs/taffy/pull/1402)), which could shift the context-related ratios.
+- [x] Re-run `benchmarks/tips.py` on 0.16 (step 8) and update `docs/performance.md` if a ratio moved.
 - [ ] Fold the `Unreleased` changelog entries into `0.8.0`, since 0.8.0 hasn't been tagged and will ship 0.16: the upgrade entry becomes "from 0.14 to 0.16", and the overflow entry joins `0.8.0`'s `Changed`.
   Update `0.8.0`'s date when releasing.
 - [ ] Settle the open questions below.
