@@ -5,6 +5,8 @@ Each section prints both sides of a comparison and the ratio between them,
 since the ratio is what the page states.
 """
 
+import itertools
+
 from workloads import (
     DASHBOARD_AVAILABLE,
     TYPICAL_STYLE_KWARGS,
@@ -101,9 +103,14 @@ MAX = waxy.MAX_CONTENT
 
 
 def reuse_tree() -> list[tuple[str, str]]:
-    """Building and computing a new tree against setting every style on a reused one."""
+    """
+    Building and computing a new tree against two ways of recomputing a reused one.
+
+    Setting every style unchanged leaves the cached layouts alone;
+    changing one leaf's context dirties it and its ancestors.
+    """
     tree: waxy.TaffyTree[str] = waxy.TaffyTree()
-    root, _ = build_dashboard(tree)
+    root, leaves = build_dashboard(tree)
     tree.compute_layout(root, DASHBOARD_AVAILABLE, measure_text)
     nodes = [root]
     for node in nodes:
@@ -120,8 +127,40 @@ def reuse_tree() -> list[tuple[str, str]]:
             tree.set_style(node, style)
         tree.compute_layout(root, DASHBOARD_AVAILABLE, measure_text)
 
+    texts = itertools.cycle(["Changed text", "Other text"])
+
+    def change_one_leaf() -> None:
+        tree.set_node_context(leaves[0], next(texts))
+        tree.compute_layout(root, DASHBOARD_AVAILABLE, measure_text)
+
+    new_tree_time = best_of(new_tree, 2_000)
+    return [
+        *compare("new tree vs reused, nothing changed", new_tree_time, best_of(reused, 2_000)),
+        *compare(
+            "new tree vs reused, one context changed",
+            new_tree_time,
+            best_of(change_one_leaf, 2_000),
+        ),
+    ]
+
+
+def absolute_layouts_vs_recursion() -> list[tuple[str, str]]:
+    """Reading every layout and absolute position in Python against `absolute_layouts`."""
+    tree: waxy.TaffyTree[str] = waxy.TaffyTree()
+    root, _ = build_dashboard(tree)
+    tree.compute_layout(root, DASHBOARD_AVAILABLE, measure_text)
+
+    def recurse(node: waxy.NodeId, origin: waxy.Point, out: list[object]) -> None:
+        node_layout = tree.layout(node)
+        position = origin + node_layout.location
+        out.append((node, position, node_layout))
+        for child in tree.children(node):
+            recurse(child, position, out)
+
     return compare(
-        "new tree vs reused, nothing changed", best_of(new_tree, 2_000), best_of(reused, 2_000)
+        "Python recursion vs absolute_layouts",
+        best_of(lambda: recurse(root, waxy.Point(), []), 20_000),
+        best_of(lambda: tree.absolute_layouts(root), 20_000),
     )
 
 
@@ -129,6 +168,7 @@ if __name__ == "__main__":
     report(
         reuse_tree()
         + construct_vs_merge()
+        + absolute_layouts_vs_recursion()
         + layout_field_access()
         + shared_size()
         + positional_arguments()
