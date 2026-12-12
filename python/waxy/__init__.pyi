@@ -697,7 +697,21 @@ class Position:
     """
     Laid out like `Static`, but a containing block for `Absolute` descendants.
 
-    taffy doesn't apply sticky offsets, which depend on scroll position: apply them yourself.
+    taffy doesn't apply sticky offsets, which depend on scroll position, so `Layout.location`
+    is the node's normal-flow position. To make the node stick, shift it and its subtree
+    when painting. For `inset_top`, measuring positions down from the padding box top of
+    the nearest scrolling ancestor, scrolled by `scroll_y`:
+
+    ```python
+    room = parent_content_bottom - (y + layout.size.height + layout.margin.bottom)
+    shift = max(0.0, min(top - (y - scroll_y), room))
+    ```
+
+    Here `y` is the node's top, `top` is the inset resolved against the scrolling ancestor's
+    height, and `room` keeps the node inside its parent's content box, whose bottom edge is
+    `parent_content_bottom`. `inset_bottom`, `inset_left`, and `inset_right` work the same
+    way in their directions, and an `AUTO` inset doesn't stick on that side. The shift moves
+    nothing else: siblings keep their positions.
     """
 
 class FlexDirection:
