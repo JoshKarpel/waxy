@@ -6,3 +6,7 @@
 # A RUSTFLAGS environment variable replaces this list rather than extending it, so CI repeats the
 # flag in its own rustflags.
 rustflags = ["--cfg", "pyo3_disable_reference_pool"]
+
+[registry]
+# Cargo before 1.100 ignores this setting silently.
+global-min-publish-age = "7 days"
